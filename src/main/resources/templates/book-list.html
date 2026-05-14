@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>書籍管理アプリ</title>
+</head>
+<body>
+    <h1>書籍管理システム</h1>
+
+    <!-- 新規登録フォーム -->
+    <form action="/add-book" method="post">
+        <input type="text" name="title" placeholder="本の商品名" required>
+        <input type="text" name="author" placeholder="著者名" required>
+        <input type="text" name="seriesName" placeholder="シリーズ名(任意)"required>
+        <button type="submit">登録</button>
+    </form>
+
+    <hr>
+    
+    <!-- 検索バー -->
+    <form action="/books" method="get" style="margin-bottom: 20px;">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="タイトルや著者名で検索">
+        <button type="submit">検索</button>
+        <!-- 検索をクリアして全件表示に戻るリンク -->
+        <a href="/books" th:if="${keyword != null}">クリア</a>
+    </form>
+    
+    <!-- 書籍一覧テーブル -->
+    <table border="1">
+        <tr>
+            <th>No.</th>
+            <th>シリーズ名</th> 
+            <th>タイトル</th>
+            <th>著者</th>
+            <th>ステータス</th>
+            <th>操作</th>
+        </tr>
+        <tr th:each="book, bookStat : ${bookList}">
+            <!-- 画面上は1からの連番を表示 -->
+            <td th:text="${bookStat.count}"></td>
+            <td th:text="${#strings.isEmpty(book.seriesName) ? '-' : book.seriesName}"></td>
+            <td th:text="${book.title}"></td>
+            <td th:text="${book.author}"></td>
+            <td>
+                <!-- 既読ボタン -->
+                <form action="/toggle-read" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${book.id}">
+                    <button type="submit" th:text="${book.isRead ? '✅ 既読' : '📖 未読'}"></button>
+                </form>
+
+                <!-- 所持ボタン -->
+                <form action="/toggle-owned" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${book.id}">
+                    <button type="submit" th:text="${book.isOwned ? '🏠 所持' : '🛒 未所持'}"></button>
+                </form>
+            </td>
+            <td>
+                <!-- 削除ボタン（内部管理用のbook.idを送信） -->
+                <form action="/delete-book" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${book.id}">
+                    <button type="submit" onclick="return confirm('本当に削除しますか？')">削除</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+
